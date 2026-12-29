@@ -222,6 +222,12 @@
     .slip-kop h3 { margin: 0; font-size: 1.05rem; text-transform: uppercase; }
     .slip-kop h2 { margin: 2px 0; font-size: 1.25rem; border: none; padding: 0; justify-content: center; text-transform: uppercase; }
     .slip-kop p { margin: 2px 0 0; font-size: 0.82rem; color: #374151; }
+    .slip-kop { display: grid; grid-template-columns: 90px 1fr 90px; align-items: center; gap: 8px; }
+    .slip-logo { max-width: 90px; max-height: 90px; justify-self: center; object-fit: contain; }
+    .kop-panel { border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; }
+    .kop-panel summary { cursor: pointer; font-weight: 600; }
+    .kop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 12px 0; }
+    .kop-grid input { width: 100%; }
     .slip-title { text-align: center; font-weight: 700; font-size: 1rem; text-decoration: underline; margin: 12px 0 16px; text-transform: uppercase; }
     .slip-meta { width: 100%; margin-bottom: 16px; font-size: 0.88rem; border-collapse: collapse; }
     .slip-meta td { border: none; padding: 3px 6px; vertical-align: top; }
@@ -259,7 +265,7 @@
   <header>
     <div>
       <h1>Pencatatan Kunjungan &amp; Pemeriksaan Laboratorium</h1>
-      <p>UPTD Puskesmas Sokan • Offline &amp; Google Drive Sync • Create By RF</p>
+      <p>UPTD Puskesmas Sokan â€¢ Offline-First + Non-Destructive Google Drive Sync</p>
     </div>
     <div class="header-actions no-print">
       <span class="net-pill" id="netPill"><span class="dot" id="netDot"></span><span id="netText">Online</span></span>
@@ -275,7 +281,7 @@
   <main class="container">
     <div class="sync-banner no-print">
       <div class="sync-status-msg" id="syncStatusMsg">
-        Status Drive: <strong>Belum dikonfigurasi</strong> • Antrean tertunda: <strong id="pendingCount">0</strong> • Terakhir sync: <strong id="lastSyncTime">-</strong>
+        Status Drive: <strong>Belum dikonfigurasi</strong> â€¢ Antrean tertunda: <strong id="pendingCount">0</strong> â€¢ Terakhir sync: <strong id="lastSyncTime">-</strong>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <label style="margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.82rem;color:var(--ink);">
@@ -405,6 +411,32 @@
           <button type="button" class="btn-primary" id="btnPrintSlip">Cetak Form Hasil</button>
           <button type="button" class="btn-secondary" id="btnBackToList">Kembali ke Daftar</button>
         </div>
+        <details class="kop-panel no-print">
+          <summary>Pengaturan Logo &amp; Kop Surat</summary>
+          <div class="kop-grid">
+            <div>
+              <label for="file_logoKiri">Logo kiri (mis. Kabupaten)</label>
+              <input type="file" id="file_logoKiri" data-logo="logoKiri" accept="image/png,image/jpeg,image/webp" />
+              <button type="button" class="btn-secondary btn-sm" data-remove="logoKiri">Hapus logo</button>
+            </div>
+            <div>
+              <label for="file_logoKanan">Logo kanan (mis. Puskesmas)</label>
+              <input type="file" id="file_logoKanan" data-logo="logoKanan" accept="image/png,image/jpeg,image/webp" />
+              <button type="button" class="btn-secondary btn-sm" data-remove="logoKanan">Hapus logo</button>
+            </div>
+            <div><label for="kop_pemda">Baris 1 (Pemerintah Daerah)</label><input type="text" id="kop_pemda" data-kop="pemda" /></div>
+            <div><label for="kop_dinas">Baris 2 (Dinas)</label><input type="text" id="kop_dinas" data-kop="dinas" /></div>
+            <div><label for="kop_nama">Nama Puskesmas</label><input type="text" id="kop_nama" data-kop="nama" /></div>
+            <div><label for="kop_unit">Unit</label><input type="text" id="kop_unit" data-kop="unit" /></div>
+            <div><label for="kop_alamat">Alamat</label><input type="text" id="kop_alamat" data-kop="alamat" /></div>
+            <div><label for="kop_kontak">Telepon / Email / Kode Pos</label><input type="text" id="kop_kontak" data-kop="kontak" /></div>
+            <div><label for="kop_judul">Judul Form Hasil</label><input type="text" id="kop_judul" data-kop="judul" /></div>
+            <div><label for="kop_kota">Tempat Tanda Tangan</label><input type="text" id="kop_kota" data-kop="kota" /></div>
+            <div><label for="kop_jabatan">Jabatan Penanda Tangan</label><input type="text" id="kop_jabatan" data-kop="jabatan" /></div>
+          </div>
+          <button type="button" class="btn-secondary btn-sm" id="btnResetKop">Kembalikan ke kop awal</button>
+          <small>Tersimpan otomatis di browser perangkat ini.</small>
+        </details>
         <div id="slipContainer">
           <div class="slip-empty">Pilih kunjungan pasien di atas atau klik tombol <strong>Review</strong> pada daftar kunjungan.</div>
         </div>
@@ -471,6 +503,10 @@
         <div class="card">
           <h2>Konfigurasi Google Drive Sync</h2>
           <div class="form-grid">
+            <div>
+              <label for="driveToken">Kata Sandi Sync (sama dengan TOKEN di skrip)</label>
+              <input type="password" id="driveToken" autocomplete="off" />
+            </div>
             <div class="full">
               <label for="driveEndpoint">URL Google Apps Script Web App *</label>
               <input type="url" id="driveEndpoint" placeholder="https://script.google.com/macros/s/.../exec" />
@@ -496,20 +532,24 @@
         <div class="card">
           <h2>Kode Google Apps Script (Tempel di script.google.com)</h2>
           <p style="font-size:0.82rem;color:var(--muted);margin-top:0;">
-            Buat proyek baru → tempel kode di bawah → <strong>Deploy &gt; New deployment &gt; Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em> atau sesuai akun Puskesmas) → salin URL ke kolom di kiri.
+            Buat proyek baru â†’ tempel kode di bawah â†’ <strong>Deploy &gt; New deployment &gt; Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>; data dilindungi kata sandi di dalam skrip) â†’ salin URL ke kolom di kiri.
           </p>
           <div class="code-box" id="appsScriptCode">const FILE_NAME = 'puskesmas_sokan_lab_sync.json';
+const TOKEN = 'GANTI_DENGAN_KATA_SANDI'; // wajib diganti, minimal 12 karakter
+
+function reply_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  return reply_({ ok: false, error: 'Akses ditolak' });
+}
 
 function getOrCreateFile_() {
   const files = DriveApp.getFilesByName(FILE_NAME);
   if (files.hasNext()) return files.next();
-  return DriveApp.createFile(FILE_NAME, JSON.stringify({ visits: [], master: [] }), MimeType.JSON);
-}
-
-function doGet() {
-  const file = getOrCreateFile_();
-  return ContentService.createTextOutput(file.getBlob().getDataAsString())
-    .setMimeType(ContentService.MimeType.JSON);
+  return DriveApp.createFile(FILE_NAME, JSON.stringify({ visits: [], master: [] }), MimeType.PLAIN_TEXT);
 }
 
 function mergeById_(remoteArr, localArr) {
@@ -518,25 +558,31 @@ function mergeById_(remoteArr, localArr) {
   (localArr || []).forEach(item => {
     if (!item || !item.id) return;
     const prev = map.get(item.id);
-    if (!prev || (item.updatedAt || 0) >= (prev.updatedAt || 0)) {
-      map.set(item.id, item);
-    }
+    if (!prev || (item.updatedAt || 0) >= (prev.updatedAt || 0)) map.set(item.id, item);
   });
   return Array.from(map.values());
 }
 
 function doPost(e) {
   const incoming = JSON.parse(e.postData.contents || '{}');
-  const file = getOrCreateFile_();
-  const current = JSON.parse(file.getBlob().getDataAsString() || '{"visits":[],"master":[]}');
-  const merged = {
-    visits: mergeById_(current.visits, incoming.visits),
-    master: mergeById_(current.master, incoming.master),
-    updatedAt: Date.now()
-  };
-  file.setContent(JSON.stringify(merged, null, 2));
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, data: merged }))
-    .setMimeType(ContentService.MimeType.JSON);
+  if (TOKEN === 'GANTI_DENGAN_KATA_SANDI' || TOKEN.length < 12 || incoming.token !== TOKEN) {
+    return reply_({ ok: false, error: 'Kata sandi sync salah atau belum diganti di skrip' });
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const file = getOrCreateFile_();
+    const current = JSON.parse(file.getBlob().getDataAsString() || '{}');
+    const merged = {
+      visits: mergeById_(current.visits, incoming.visits),
+      master: mergeById_(current.master, incoming.master),
+      updatedAt: Date.now()
+    };
+    file.setContent(JSON.stringify(merged));
+    return reply_({ ok: true, protocol: 2, data: merged });
+  } finally {
+    lock.releaseLock();
+  }
 }</div>
         </div>
       </div>
@@ -556,11 +602,16 @@ function doPost(e) {
       { id: "M-4", nama: "Asam Urat", kategori: "Kimia Darah", rujukan: "P 2.4-6.0 / L 3.4-7.0 mg/dL", updatedAt: 1 },
       { id: "M-5", nama: "Kolesterol Total", kategori: "Kimia Darah", rujukan: "< 200 mg/dL", updatedAt: 1 },
       { id: "M-6", nama: "Malaria (RDT / Mikroskopis)", kategori: "Parasitologi / Mikrobiologi", rujukan: "Negatif", updatedAt: 1 },
-      { id: "M-7", nama: "HBsAg / HIV / Sifilis", kategori: "Imunologi / Serologi", rujukan: "Non-Reaktif", updatedAt: 1 },
+      { id: "M-7A", nama: "HBsAg", kategori: "Imunologi / Serologi", rujukan: "Non-Reaktif", updatedAt: 1 },
+      { id: "M-7B", nama: "HIV", kategori: "Imunologi / Serologi", rujukan: "Non-Reaktif", updatedAt: 1 },
+      { id: "M-7C", nama: "Sifilis", kategori: "Imunologi / Serologi", rujukan: "Non-Reaktif", updatedAt: 1 },
       { id: "M-8", nama: "Urinalisis (Strip/Sedimen)", kategori: "Urinalisis", rujukan: "Normal / Negatif", updatedAt: 1 }
     ];
 
-    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const todayStr = () => {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    };
     document.getElementById("tanggal").value = todayStr();
 
     function escapeHtml(str) {
@@ -584,6 +635,14 @@ function doPost(e) {
       } catch { return {}; }
     }
     function saveDriveCfg(cfg) { localStorage.setItem(DRIVE_CFG_KEY, JSON.stringify(cfg)); }
+
+    const HIDDEN_KEY = "puskesmas_sokan_lab_hidden_v1";
+    function loadHidden() {
+      try { return JSON.parse(localStorage.getItem(HIDDEN_KEY) || "[]"); } catch { return []; }
+    }
+    function hideId(id) { localStorage.setItem(HIDDEN_KEY, JSON.stringify([...new Set([...loadHidden(), id])])); }
+    function unhideIds(ids) { localStorage.setItem(HIDDEN_KEY, JSON.stringify(loadHidden().filter(x => !ids.includes(x)))); }
+    function withoutHidden(rows) { const h = new Set(loadHidden()); return rows.filter(r => !h.has(r.id)); }
 
     function loadPending() {
       try { return JSON.parse(localStorage.getItem(PENDING_KEY) || "[]"); } catch { return []; }
@@ -648,7 +707,7 @@ function doPost(e) {
       const el = document.getElementById("syncStatusMsg");
       const endpointOk = Boolean(cfg.endpoint);
       const stateText = customMsg || (endpointOk ? "Siap sinkronisasi Drive" : "Belum dikonfigurasi");
-      el.innerHTML = `Status Drive: <strong>${escapeHtml(stateText)}</strong> • Antrean tertunda: <strong id="pendingCount">${pending.length}</strong> • Terakhir sync: <strong id="lastSyncTime">${escapeHtml(cfg.lastSync || "-")}</strong>`;
+      el.innerHTML = `Status Drive: <strong>${escapeHtml(stateText)}</strong> â€¢ Antrean tertunda: <strong id="pendingCount">${pending.length}</strong> â€¢ Terakhir sync: <strong id="lastSyncTime">${escapeHtml(cfg.lastSync || "-")}</strong>`;
     }
 
     async function syncWithDrive(reason = "manual") {
@@ -661,8 +720,13 @@ function doPost(e) {
         return;
       }
       if (!navigator.onLine) {
-        updateSyncBanner("Offline — data aman di lokal, menunggu sinyal");
-        if (reason === "manual") alert("Perangkat sedang offline. Data tetap tersimpan aman di lokal dan akan masuk antrean sinkronisasi.");
+        updateSyncBanner("Offline â€” data aman di lokal, menunggu sinyal");
+        if (reason === "manual") alert("Perangkat sedang offline. Data tetap tersimpan di lokal.");
+        return;
+      }
+      if (!cfg.token) {
+        updateSyncBanner("Kata sandi sync belum diisi");
+        if (reason === "manual") { alert("Isi Kata Sandi Sync dulu."); switchTab("tab-drive"); }
         return;
       }
       if (isSyncing) return;
@@ -670,55 +734,37 @@ function doPost(e) {
       updateSyncBanner("Sedang menyinkronkan...");
 
       try {
-        // 1. Pull data terbaru dari Drive (non-destruktif)
-        let remote = { visits: [], master: [] };
-        try {
-          const getRes = await fetch(cfg.endpoint, { method: "GET" });
-          if (getRes.ok) {
-            const txt = await getRes.text();
-            const parsed = JSON.parse(txt);
-            if (parsed && (Array.isArray(parsed.visits) || Array.isArray(parsed.master))) {
-              remote = parsed;
-            }
-          }
-        } catch {
-          // Lanjut push lokal jika GET gagal sementara
-        }
-
-        const localVisits = loadVisits();
-        const localMaster = loadMaster();
-        const mergedVisits = mergeById(remote.visits, localVisits);
-        const mergedMaster = mergeById(remote.master, localMaster);
-
-        // 2. Push hasil merge ke Drive (tidak menghapus data perangkat mana pun)
-        await fetch(cfg.endpoint, {
+        const sent = loadVisits();
+        const res = await fetch(cfg.endpoint, {
           method: "POST",
-          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            device: cfg.deviceLabel || "PC-Puskesmas",
-            visits: mergedVisits,
-            master: mergedMaster,
-            updatedAt: Date.now()
-          })
+          body: JSON.stringify({ token: cfg.token, visits: sent, master: loadMaster() })
         });
+        const out = await res.json();
+        if (!out.ok) throw new Error(out.error || "Ditolak server");
+        if (out.protocol !== 2) throw new Error("Skrip di Google masih versi lama. Perbarui dulu.");
 
-        // Simpan hasil merge ke lokal tanpa menghapus entri lokal
-        saveVisits(mergedVisits);
-        saveMaster(mergedMaster);
-        savePending([]);
+        // Gabung dengan data lokal terbaru, lewati yang sudah dihapus di perangkat ini
+        saveVisits(withoutHidden(mergeById(out.data.visits, loadVisits())));
+        saveMaster(withoutHidden(mergeById(out.data.master, loadMaster())));
 
-        cfg.lastSync = new Date().toLocaleString("id-ID");
-        saveDriveCfg(cfg);
+        // Antrean hanya dibersihkan untuk data yang benar-benar diterima Drive
+        const received = new Map(out.data.visits.map(v => [v.id, v.updatedAt || 0]));
+        const local = new Map(loadVisits().map(v => [v.id, v.updatedAt || 0]));
+        savePending(loadPending().filter(id => !received.has(id) || received.get(id) < (local.get(id) || 0)));
+
+        const latest = loadDriveCfg();
+        latest.lastSync = new Date().toLocaleString("id-ID");
+        saveDriveCfg(latest);
 
         renderMaster();
         refreshAllExamDropdowns();
         renderVisits();
-        updateSyncBanner("Sinkronisasi selesai (data lokal tetap utuh)");
-        if (reason === "manual") alert("Sinkronisasi Google Drive selesai. Data lokal di perangkat ini tetap dipertahankan.");
+        updateSyncBanner("Sinkronisasi terkonfirmasi");
+        if (reason === "manual") alert("Sinkronisasi Google Drive berhasil.");
       } catch (err) {
-        updateSyncBanner("Gagal sync — data tetap aman di lokal");
-        if (reason === "manual") alert("Gagal terhubung ke Google Drive. Data tetap tersimpan di perangkat ini.");
+        updateSyncBanner("Gagal sync â€” data tetap aman di lokal");
+        if (reason === "manual") alert("Sinkronisasi gagal: " + err.message);
       } finally {
         isSyncing = false;
       }
@@ -762,7 +808,7 @@ function doPost(e) {
         <select class="ex-jenis" required>${buildMasterOptions(data.jenis || "")}</select>
         <input type="text" class="ex-hasil" placeholder="Hasil *" value="${escapeHtml(data.hasil || "")}" required />
         <input type="text" class="ex-rujukan" placeholder="Rujukan / satuan" value="${escapeHtml(data.rujukan || "")}" />
-        <button type="button" class="btn-danger btn-sm btn-remove-row" title="Hapus baris">×</button>
+        <button type="button" class="btn-danger btn-sm btn-remove-row" title="Hapus baris">Ã—</button>
       `;
       const sel = div.querySelector(".ex-jenis");
       const ruj = div.querySelector(".ex-rujukan");
@@ -937,7 +983,8 @@ function doPost(e) {
     };
 
     window.deleteVisitLocal = function(id) {
-      if (!confirm("Hapus kunjungan ini dari perangkat lokal saja? Data di Google Drive tidak akan dihapus.")) return;
+      if (!confirm("Hapus kunjungan ini dari perangkat lokal saja? Data di Google Drive tidak dihapus, tetapi tidak akan muncul lagi di perangkat ini.")) return;
+      hideId(id);
       saveVisits(loadVisits().filter(r => r.id !== id));
       savePending(loadPending().filter(x => x !== id));
       renderVisits();
@@ -954,15 +1001,70 @@ function doPost(e) {
       const rows = loadVisits();
       reviewSelectVisit.innerHTML = `<option value="">-- Pilih pasien untuk di-review --</option>` +
         rows.map(r =>
-          `<option value="${escapeHtml(r.id)}" ${r.id === selectedId ? "selected" : ""}>${escapeHtml(r.tanggal)} — ${escapeHtml(r.namaPasien)} (${escapeHtml(r.nik)})</option>`
+          `<option value="${escapeHtml(r.id)}" ${r.id === selectedId ? "selected" : ""}>${escapeHtml(r.tanggal)} â€” ${escapeHtml(r.namaPasien)} (${escapeHtml(r.nik)})</option>`
         ).join("");
     }
+    // Kop surat & logo
+    const KOP_KEY = "puskesmas_sokan_lab_kop_v1";
+    const DEFAULT_KOP = {
+      pemda: "Pemerintah Kabupaten Melawi", dinas: "Dinas Kesehatan", nama: "UPTD Puskesmas Sokan",
+      unit: "Unit Laboratorium Kesehatan Masyarakat", alamat: "", kontak: "",
+      judul: "Hasil Pemeriksaan Laboratorium", kota: "Sokan", jabatan: "Analis / Petugas Laboratorium",
+      logoKiri: "", logoKanan: ""
+    };
+    function loadKop() {
+      try { return { ...DEFAULT_KOP, ...JSON.parse(localStorage.getItem(KOP_KEY) || "{}") }; }
+      catch { return { ...DEFAULT_KOP }; }
+    }
+    function saveKop(patch) {
+      try { localStorage.setItem(KOP_KEY, JSON.stringify({ ...loadKop(), ...patch })); }
+      catch { alert("Gagal menyimpan. Penyimpanan browser penuh atau diblokir."); }
+      renderReviewSlip(reviewSelectVisit.value);
+    }
+    function fillKopForm() {
+      const kop = loadKop();
+      document.querySelectorAll("[data-kop]").forEach(el => el.value = kop[el.dataset.kop]);
+      document.querySelectorAll("[data-logo]").forEach(el => el.value = "");
+    }
+    document.querySelectorAll("[data-kop]").forEach(el =>
+      el.addEventListener("input", () => saveKop({ [el.dataset.kop]: el.value })));
+    document.querySelectorAll("[data-logo]").forEach(el => el.addEventListener("change", () => {
+      const file = el.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        // Perkecil gambar agar muat di penyimpanan browser
+        const scale = Math.min(1, 300 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        saveKop({ [el.dataset.logo]: c.toDataURL("image/png") });
+      };
+      img.onerror = () => alert("File gambar tidak bisa dibaca.");
+      img.src = url;
+    }));
+    document.querySelectorAll("[data-remove]").forEach(btn => btn.addEventListener("click", () => {
+      saveKop({ [btn.dataset.remove]: "" });
+      fillKopForm();
+    }));
+    document.getElementById("btnResetKop").addEventListener("click", () => {
+      if (!confirm("Kembalikan kop dan hapus kedua logo?")) return;
+      localStorage.removeItem(KOP_KEY);
+      fillKopForm();
+      renderReviewSlip(reviewSelectVisit.value);
+    });
+    fillKopForm();
+
     function renderReviewSlip(id) {
       const r = loadVisits().find(item => item.id === id);
       if (!r) {
         slipContainer.innerHTML = `<div class="slip-empty">Pilih kunjungan pasien di atas atau klik tombol <strong>Review</strong> pada daftar kunjungan.</div>`;
         return;
       }
+      const kop = loadKop();
       const examRowsHtml = (r.pemeriksaan || []).map((p, i) => `
         <tr>
           <td style="text-align:center;width:44px;">${i + 1}</td>
@@ -974,11 +1076,18 @@ function doPost(e) {
       slipContainer.innerHTML = `
         <div class="slip-sheet">
           <div class="slip-kop">
-            <h3>Pemerintah Kabupaten Melawi • Dinas Kesehatan</h3>
-            <h2>UPTD Puskesmas Sokan</h2>
-            <p>Unit Laboratorium Kesehatan Masyarakat</p>
+            <div>${kop.logoKiri ? `<img class="slip-logo" src="${escapeHtml(kop.logoKiri)}" alt="Logo kiri">` : ""}</div>
+            <div>
+              <h3>${escapeHtml(kop.pemda)}</h3>
+              <h3>${escapeHtml(kop.dinas)}</h3>
+              <h2>${escapeHtml(kop.nama)}</h2>
+              <p>${escapeHtml(kop.unit)}</p>
+              <p>${escapeHtml(kop.alamat)}</p>
+              <p>${escapeHtml(kop.kontak)}</p>
+            </div>
+            <div>${kop.logoKanan ? `<img class="slip-logo" src="${escapeHtml(kop.logoKanan)}" alt="Logo kanan">` : ""}</div>
           </div>
-          <div class="slip-title">Hasil Pemeriksaan Laboratorium</div>
+          <div class="slip-title">${escapeHtml(kop.judul)}</div>
           <table class="slip-meta">
             <tr>
               <td class="lbl">Nama Pasien</td><td>: <strong>${escapeHtml(r.namaPasien)}</strong></td>
@@ -990,7 +1099,7 @@ function doPost(e) {
             </tr>
             <tr>
               <td class="lbl">Poli / Unit Pengirim</td><td>: ${escapeHtml(r.poliAsal)}</td>
-              <td class="lbl">No. Dokumen</td><td>: ${escapeHtml(r.id)}</td>
+              <td class="lbl">No. Dokumen</td><td>: ${escapeHtml(r.id.replace(/^KJ-/, "SKN-"))}</td>
             </tr>
           </table>
           <table class="slip-table">
@@ -1002,8 +1111,8 @@ function doPost(e) {
           ${r.catatan ? `<div class="slip-note"><strong>Catatan:</strong> ${escapeHtml(r.catatan)}</div>` : ""}
           <div class="slip-sign">
             <div class="slip-sign-box">
-              <div>Sokan, ${escapeHtml(formatTanggalId(r.tanggal))}</div>
-              <div>Analis / Petugas Laboratorium</div>
+              <div>${escapeHtml(kop.kota)}, ${escapeHtml(formatTanggalId(r.tanggal))}</div>
+              <div>${escapeHtml(kop.jabatan)}</div>
               <div class="slip-sign-space"></div>
               <div><strong>${escapeHtml(r.petugas || "( ............................ )")}</strong></div>
             </div>
@@ -1086,6 +1195,7 @@ function doPost(e) {
     };
     window.deleteMasterLocal = function(id) {
       if (!confirm("Hapus jenis pemeriksaan ini dari master lokal saja?")) return;
+      hideId(id);
       saveMaster(loadMaster().filter(m => m.id !== id));
       renderMaster();
       refreshAllExamDropdowns();
@@ -1096,6 +1206,7 @@ function doPost(e) {
     function loadDriveUI() {
       const cfg = loadDriveCfg();
       document.getElementById("driveEndpoint").value = cfg.endpoint || "";
+      document.getElementById("driveToken").value = cfg.token || "";
       document.getElementById("deviceLabel").value = cfg.deviceLabel || "PC-Lab-Sokan";
       document.getElementById("syncIntervalMin").value = cfg.syncIntervalMin || 5;
       document.getElementById("autoSyncToggle").checked = Boolean(cfg.autoSync);
@@ -1105,6 +1216,7 @@ function doPost(e) {
       const next = {
         ...prev,
         endpoint: document.getElementById("driveEndpoint").value.trim(),
+        token: document.getElementById("driveToken").value.trim(),
         deviceLabel: document.getElementById("deviceLabel").value.trim() || "PC-Lab-Sokan",
         syncIntervalMin: Math.max(1, Number(document.getElementById("syncIntervalMin").value || 5)),
         autoSync: document.getElementById("autoSyncToggle").checked
@@ -1164,6 +1276,7 @@ function doPost(e) {
       try {
         const parsed = JSON.parse(await file.text());
         if (!parsed || !Array.isArray(parsed.visits)) throw new Error("Format tidak valid");
+        unhideIds([...parsed.visits, ...(parsed.master || [])].map(x => x.id));
         saveVisits(mergeById(loadVisits(), parsed.visits));
         if (Array.isArray(parsed.master) && parsed.master.length) {
           saveMaster(mergeById(loadMaster(), parsed.master));
@@ -1178,7 +1291,18 @@ function doPost(e) {
       fileImport.value = "";
     });
 
+    // Pisahkan master gabungan lama (riwayat kunjungan lama tidak diubah)
+    function splitOldMaster() {
+      const list = loadMaster();
+      const old = list.find(m => m.id === "M-7" && m.nama === "HBsAg / HIV / Sifilis");
+      if (!old) return;
+      hideId(old.id);
+      const added = DEFAULT_MASTER.filter(d => d.id.startsWith("M-7") && !list.some(m => m.id === d.id));
+      saveMaster([...list.filter(m => m !== old), ...added]);
+    }
+
     // Init
+    splitOldMaster();
     updateNetBadge();
     loadDriveUI();
     updateSyncBanner();
